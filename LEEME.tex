@@ -1,0 +1,41 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{hyperref}
+\title{repos\_tool: crear repositorios de GitHub desde una lista}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+
+\section{Qu\'e es}
+Un programa de Python (\texttt{repos.py}, solo biblioteca est\'andar) que lee una lista (\texttt{repos.json}) y crea repositorios en GitHub o cambia su visibilidad. No ejecuta \texttt{git} ni \texttt{gh}, no toca credenciales de git y por eso no interfiere con \texttt{git\_wrapper}. Nunca borra nada: no hay c\'odigo de borrado. Nunca imprime el token.
+
+\section{El token (una sola vez)}
+En GitHub: \emph{Settings $\rightarrow$ Developer settings $\rightarrow$ Personal access tokens}. Usa la p\'agina \emph{Tokens (classic)} $\rightarrow$ \emph{Generate new token (classic)}. Marca \textbf{solo} la casilla \texttt{repo} (la principal; no marques \texttt{delete\_repo}: este programa no borra y as\'i el token tampoco podr\'ia). Pon una caducidad corta. Los tokens finos (\emph{fine-grained}) no se recomiendan aqu\'i: no est\'a verificado que puedan crear repositorios nuevos. Gu\'ardalo as\'i:
+\begin{verbatim}
+mkdir -p ~/.config/minervarr
+printf '%s\n' 'PEGA_AQUI_EL_TOKEN' > ~/.config/minervarr/github_token
+chmod 600 ~/.config/minervarr/github_token
+\end{verbatim}
+Si el archivo es legible por otros, el programa se niega a usarlo. Tambi\'en sirve la variable \texttt{GITHUB\_TOKEN}. No pegues el token en ning\'un chat.
+
+\section{Uso}
+\begin{verbatim}
+python3 repos.py whoami                 # de qui\'en es el token
+python3 repos.py export --owner minervarr --private --out repos.json
+python3 repos.py plan  repos.json       # muestra qu\'e har\'ia; no cambia nada
+python3 repos.py apply repos.json --yes # lo hace
+python3 repos.py apply repos.json --yes --allow-public
+\end{verbatim}
+\texttt{plan} y \texttt{apply} sin \texttt{--yes} no cambian nada. Cualquier cambio que haga algo p\'ublico (crear p\'ublico o pasar de privado a p\'ublico) exige adem\'as \texttt{--allow-public}. Pasar de p\'ublico a privado no lo exige.
+
+\section{La lista}
+\texttt{repos.json} tiene el due\~no y una lista de \texttt{name}, \texttt{visibility} (\texttt{public} o \texttt{private}), y opcionalmente \texttt{description}, \texttt{homepage} y \texttt{archivado}. Un repositorio que falta en GitHub solo se crea si pone \texttt{"crear": true}. Los repositorios de GitHub que no est\'an en la lista no se tocan. Los repositorios nuevos se crean vac\'ios, sin README ni licencia, para empujar encima tu c\'odigo con tus propios comandos de git; el programa imprime esos comandos y no los ejecuta.
+
+La lista incluida parte de los 91 repositorios p\'ublicos que existen hoy, m\'as los nuevos pendientes: los 8 que solo existen en este disco y los pares \texttt{-docs} y \texttt{-tests} propuestos para cada motor (desactivados).
+
+\section{Pruebas}
+\texttt{python3 -I probar\_repos.py} arranca un GitHub falso en \texttt{localhost} y comprueba que \texttt{plan} no cambia nada, que \texttt{--yes} y \texttt{--allow-public} se exigen, que lo ajeno no se toca, que el token no se imprime y que no hay c\'odigo de borrado. No usa la red real.
+\end{document}
