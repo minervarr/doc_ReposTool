@@ -12,3 +12,5 @@ without history. Old path -> new location:
 
 Rules: always use `git_wrapper` instead of plain `git`; documentation is written in .tex files.
 Never put a token in this repository (it is read from GITHUB_TOKEN or ~/.config/minervarr/github_token).
+
+Refactor 2026-12-26: src_ReposTool/ESSENCE.tex states that the whole program (repos.py) is the essential part (a developer front end with no separable reusable core); the C++ port proposal is recorded there and in doc_Minervarr/ROADMAP.tex. AGENTS.md should be converted to .tex later (rule: documentation is .tex).
